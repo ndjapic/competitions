@@ -38,9 +38,9 @@ begin
 			end;
 
 			for x1 in dp1.Keys.ToArray do begin
-				if not dp0.TryGetValue(x1, c0) then c0 := 0;
-				if not dp1.TryGetValue(x1, c1) then c1 := 0;
-				dp0.AddOrSetValue(x1, (c0 + c1) mod PRIME);
+				if dp1.TryGetValue(x1, c1) and dp0.TryGetValue(x1, c0) then
+					c1 := (c1 + c0) mod PRIME;
+				dp0.AddOrSetValue(x1, c1);
 			end;
 			dp1.Clear;
 

@@ -1,4 +1,4 @@
-program _C;
+program _D;
 {$MODE DELPHI}{$OPTIMIZATION LEVEL3,ON}
 uses
 	generics.collections, math;
