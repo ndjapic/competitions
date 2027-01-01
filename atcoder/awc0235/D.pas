@@ -22,9 +22,8 @@ type
 		property Items[Index: SizeInt]: _T read GetItem; default;
 	end;
 var
-	n, i, j, k, h, t, lo, hi, mi: int32;
-	ans: boolean;
-	l, r: array [1 .. NN] of int32;
+	n, i, j, k, h: int32;
+	l, r, d: array [1 .. NN] of int32;
 	p: TList<Int32>;
 	pq: THeap<Int32>;
 	InputBuf, OutputBuf: array [1 .. 65536] of Char;
@@ -32,13 +31,13 @@ var
 function cmp(constref x, y: int32): int32;
 begin
 	Result := CompareValue(l[x], l[y]);
-	if Result = 0 then Result := CompareValue(r[x]-l[x], r[y]-l[y]);
+	if Result = 0 then Result := CompareValue(r[x], r[y]);
 end;
 
 // HeapCompare
 function HeapCompare(constref Lhs, Rhs: Int32): int32;
 begin
-	Result := CompareValue(Lhs, Rhs);
+	Result := CompareValue(r[Lhs], r[Rhs]);
 end;
 
 // THeap<_T>
@@ -118,41 +117,23 @@ begin
 	p := TList<int32>.Create;
 	for i := 1 to n do begin
 		readln(l[i], r[i]);
+		d[i] := h - r[i];
 		p.Add(i);
 		p.Exchange(i-1, Random(i));
 	end;
 	p.Sort(TComparer<int32>.Construct(cmp));
 
-	lo := 0;
-	hi := h+1;
 	pq := THeap<Int32>.Create(TComparer<Int32>.Construct(HeapCompare));
 
-	while hi-lo > 1 do begin
-		mi := (hi + lo) div 2;
-
-		ans := true;
-		for j := 1 to k do pq.Push(0);
-
-		for i in p do
-			if not ans then
-			else if pq.Count = 0 then
-				ans := false
-			else begin
-				t := pq.Pop;
-				if t > l[i] then
-					ans := false
-				else
-					pq.Push(r[i] + mi);
-			end;
-
-		if ans then
-			lo := mi
-		else
-			hi := mi;
-
+	for i in p do begin
+		if pq.Count = k then begin
+			j := pq.Pop;
+			d[j] := l[i] - r[j];
+		end;
+		pq.Push(i);
 	end;
 
-	writeln(lo);
+	for i := 1 to n do writeln(d[i]);
 	p.Free;
 	pq.Free;
 end.
